@@ -1,9 +1,4 @@
-# ntfy message template for Grafana alert notifications.
-# Installed as /etc/ntfy/templates/homelab.yml and used via ?template=homelab.
-#
-# ntfy's built-in "grafana" template prefixes emoji and forwards Grafana's raw
-# message, which is a label/value dump. This renders the alert annotations
-# directly instead: no emoji, one sentence per alert, severity as a footer.
+# replaces ntfy's built-in "grafana" template
 title: >-
   {{- if eq .status "firing" -}}
   Firing: {{ .commonLabels.alertname | default "homelab alert" }}
