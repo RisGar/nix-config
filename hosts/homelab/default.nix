@@ -91,6 +91,7 @@
     };
 
     services.postgresql.enableTCPIP = false; # Every service connects over /run/postgresql, so don't expose the server
+    services.redis.package = pkgs.valkey;
 
     users.users.root = {
       hashedPasswordFile = config.sops.secrets.user-root.path;
