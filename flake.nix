@@ -3,34 +3,19 @@
 
   outputs =
     {
-      sops-nix,
-      direnv-instant,
-      disko,
-      home-manager,
-      homebrew-cask,
-      homebrew-core,
-      lix-module,
       nix-darwin,
-      nix-homebrew,
-      nix-index-database,
       nixpkgs,
       nixpkgs-overlay,
       self,
-      stylix,
       ...
     }:
-    let
-    in
     {
       legacyPackages."aarch64-darwin" = self.darwinConfigurations."Rishabs-MacBook-Pro".pkgs;
       legacyPackages."x86_64-linux" = self.nixosConfigurations."Rishabs-Homelab".pkgs;
 
       darwinConfigurations."Rishabs-MacBook-Pro" = nix-darwin.lib.darwinSystem {
         modules = [
-          home-manager.darwinModules.default
-          nix-homebrew.darwinModules.default
-          sops-nix.darwinModules.sops
-          lix-module.darwinModules.default
+          nixpkgs-overlay.darwinModules.default
 
           ./hosts/macbook
 
@@ -47,17 +32,7 @@
               users."rishab" = ./home/rishab;
               backupFileExtension = "bak";
 
-              extraSpecialArgs = {
-                inherit
-                  self
-                  stylix
-                  sops-nix
-                  direnv-instant
-                  nix-index-database
-                  nixpkgs-overlay
-                  disko
-                  ;
-              };
+              extraSpecialArgs = { inherit self nixpkgs-overlay; };
             };
 
             nix-homebrew = {
@@ -66,34 +41,21 @@
               user = "rishab";
               autoMigrate = true;
               taps = {
-                "homebrew/homebrew-core" = homebrew-core;
-                "homebrew/homebrew-cask" = homebrew-cask;
+                "homebrew/homebrew-core" = nixpkgs-overlay.taps.homebrew-core;
+                "homebrew/homebrew-cask" = nixpkgs-overlay.taps.homebrew-cask;
               };
               mutableTaps = false;
             };
           }
 
         ];
-        specialArgs = {
-          inherit
-            sops-nix
-            self
-            nixpkgs-overlay
-            ;
-        };
+        specialArgs = { inherit self nixpkgs-overlay; };
       };
 
       nixosConfigurations."Rishabs-Homelab" = nixpkgs.lib.nixosSystem {
         modules = [
           nixpkgs-overlay.nixosModules.default
-          disko.nixosModules.default
-          sops-nix.nixosModules.sops
-
-          {
-            nixpkgs.overlays = [
-              nixpkgs-overlay.overlays.default
-            ];
-          }
+          { nixpkgs.overlays = [ nixpkgs-overlay.overlays.default ]; }
 
           ./hosts/homelab
         ];
@@ -115,55 +77,11 @@
       url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nix-homebrew = {
-      url = "github:zhaofengli/nix-homebrew";
-    };
-    disko = {
-      url = "github:nix-community/disko/pull/1277/head"; # TODO: wait for merge
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    direnv-instant = {
-      url = "github:Mic92/direnv-instant";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nix-index-database = {
-      url = "github:nix-community/nix-index-database";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    stylix = {
-      url = "github:nix-community/stylix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+
     nixpkgs-overlay = {
       url = "git+https://tangled.org/did:plc:2d23bmijyqrinjqzsss3kt4l?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    lix = {
-      url = "https://git.lix.systems/lix-project/lix/archive/main.tar.gz";
-      flake = false;
-    };
-    lix-module = {
-      url = "https://git.lix.systems/lix-project/nixos-module/archive/main.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.lix.follows = "lix";
-    };
 
-    # Homebrew taps
-    homebrew-core = {
-      url = "github:homebrew/homebrew-core";
-      flake = false;
-    };
-    homebrew-cask = {
-      url = "github:homebrew/homebrew-cask";
-      flake = false;
-    };
   };
 }

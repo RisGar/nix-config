@@ -11,10 +11,6 @@
 }:
 {
   imports = [
-    sops-nix.homeModules.sops
-    nix-index-database.homeModules.default
-    direnv-instant.homeModules.direnv-instant
-    stylix.homeModules.stylix
     nixpkgs-overlay.homeManagerModules.default
 
     ./agents
