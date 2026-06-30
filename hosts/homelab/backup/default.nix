@@ -112,6 +112,7 @@ in
       "${dataDir}/Movies_Anime"
       "${dataDir}/TV_Anime"
       "${dataDir}/Manga"
+      "${dataDir}/Doujin"
       "${dataDir}/.Trash-0"
       "${dataDir}/.Trash-1000"
       "${dataDir}/knot-static/out"
