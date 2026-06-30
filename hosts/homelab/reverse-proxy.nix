@@ -187,9 +187,7 @@ in
       };
     };
 
-    sops.secrets."cloudflared-creds" = {
-      owner = "cloudflared";
-    };
+    sops.secrets."cloudflared-creds" = { };
 
     services.cloudflared = {
       enable = true;

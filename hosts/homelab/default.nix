@@ -111,12 +111,6 @@
       ];
     };
 
-    users.users.cloudflared = {
-      isSystemUser = true;
-      group = "cloudflared";
-    };
-    users.groups.cloudflared = { };
-
     system.stateVersion = "26.05";
 
     nix.package = pkgs.lixPackageSets.stable.lix;
