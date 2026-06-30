@@ -680,11 +680,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797355814,
-        "narHash": "sha256-eT/DDiAM3XsQ+Cg1kbN29Jg9bzm4llDFh4uQ/csiR6M=",
+        "lastModified": 1797431730,
+        "narHash": "sha256-DVkL/QzEFS6cHnhkVtduUiLZz9U0dYTunD7MqKYtI08=",
         "ref": "main",
-        "rev": "95b50116bea1836b18f2c9fae4f30c4dbb6677ed",
-        "revCount": 121,
+        "rev": "1b86b8bf735469760c1a48e2b06a7d3f91e41e97",
+        "revCount": 133,
         "type": "git",
         "url": "https://tangled.org/did:plc:2d23bmijyqrinjqzsss3kt4l"
       },
