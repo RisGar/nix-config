@@ -8,7 +8,6 @@
   imports = [
     ./ai.nix
     ./anime-sync.nix
-    ./annotate.nix
     ./auth.nix
     ./backup
     ./bookmarks.nix
