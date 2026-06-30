@@ -14,6 +14,7 @@
     libre-franklin
     inter
     overpass
+    iosevka
   ];
 
   fonts.fontconfig.enable = true;
