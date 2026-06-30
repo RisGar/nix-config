@@ -5,10 +5,10 @@
   ...
 }:
 {
-
   imports = [
     ./ai.nix
     ./anime-sync.nix
+    ./annotate.nix
     ./auth.nix
     ./backup
     ./bookmarks.nix
@@ -126,7 +126,6 @@
       experimental-features = [
         "nix-command"
         "flakes"
-        # "pipe-operator"
       ];
       auto-optimise-store = true;
       extra-substituters = [ "https://tranquil.cachix.org" ];
@@ -140,11 +139,6 @@
       "/mnt/external" = {
         device = "/dev/disk/by-uuid/030f15d4-3c55-403f-b6e1-de2abd2912e0";
         fsType = "ext4";
-      };
-      "/export/external" = {
-        device = "/mnt/external";
-        fsType = "none";
-        options = [ "bind" ];
       };
     };
 
