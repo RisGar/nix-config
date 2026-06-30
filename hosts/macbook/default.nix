@@ -125,7 +125,7 @@
           app = "${pkgs.obsidian}/Applications/Obsidian.app";
         }
         {
-          app = "${pkgs.logseq}/Applications/Logseq.app";
+          app = "${pkgs.logseq_2}/Applications/Logseq.app";
         }
         {
           app = "${pkgs.thunderbird}/Applications/Thunderbird.app";
