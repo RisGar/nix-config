@@ -87,6 +87,10 @@ in
         git.colocate = false;
 
         revsets.git-sign-on-push = "~signed() & mine()";
+
+        templates = {
+          commit_trailers = "format_signed_off_by_trailer(self)";
+        };
       };
     };
 
