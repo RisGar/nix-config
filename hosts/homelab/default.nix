@@ -81,6 +81,7 @@
       exiftool
       aria2
       trash-cli
+      btop
     ];
 
     services.openssh = {
