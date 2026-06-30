@@ -25,29 +25,13 @@ font-feature = cv03
 font-feature = cv09
 font-feature = cv42
 
-# Full width elipsis
-font-feature = cv97
-
-# Full width em dash (to find ai slop— )
-font-feature = cv98
-
-# Ligatures like >>= (for monads)
+# Extra ligatures like >>= or |=
 font-feature = ss08
-
-# Ligatures like /=
 font-feature = ss11
+
+# Shell integration etc.
 shell-integration = fish
 shell-integration-features = cursor, sudo, title
 window-save-state = always
-# macos-option-as-alt = true
 macos-option-as-alt = right
 
-# use alt + l/r to jump between words
-keybind = alt+right=unbind
-keybind = alt+left=unbind
-
-keybind = super+shift+right=next_tab
-keybind = super+shift+left=previous_tab
-
-# todo)) find better working keybind
-# keybind = global:super+equal=toggle_quick_terminal
