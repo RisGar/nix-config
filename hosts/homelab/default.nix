@@ -154,8 +154,10 @@
 
       defaultGateway = "192.168.178.1";
       nameservers = [
-        "9.9.9.11"
-        "149.112.112.11"
+        "9.9.9.9"
+        "149.112.112.112"
+        "2620:fe::fe"
+        "2620:fe::9"
       ];
 
       interfaces.ens18.ipv4.addresses = [
