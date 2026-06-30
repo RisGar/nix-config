@@ -32,6 +32,7 @@
           "webm"
         ];
         acceptedVideoCodecs = [
+          "hevc"
           "av1"
         ];
         bframes = -1;
@@ -68,21 +69,14 @@
         extractEmbedded = false;
         fullsize = {
           enabled = false;
-          format = "jpeg";
-          progressive = false;
-          quality = 80;
         };
         preview = {
           format = "webp";
           progressive = false;
-          quality = 80;
-          size = 1440;
         };
         thumbnail = {
           format = "webp";
           progressive = false;
-          quality = 80;
-          size = 250;
         };
       };
       integrityChecks = {
@@ -147,6 +141,7 @@
         workflow = {
           concurrency = 5;
         };
+        channel = "stable";
       };
       library = {
         scan = {
@@ -205,7 +200,6 @@
         };
       };
       newVersionCheck = {
-        channel = "stable";
         enabled = false;
       };
       nightlyTasks = {
