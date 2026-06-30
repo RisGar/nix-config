@@ -38,7 +38,7 @@
       "zulip" # TODO: get package to work on macos
       "openvpn-connect"
       "zotero"
-      # Don't install Microsoft Office through brew as it would also rely on Microsoft AutoUpdate
+      # don't install Microsoft Office through brew as it would also rely on Microsoft AutoUpdate
     ];
   };
 }

@@ -4,13 +4,17 @@
   lib,
   ...
 }:
+let
+  ssh_agent_sock = "${config.home.homeDirectory}/.strongbox/agent.sock";
+  # ssh_agent_sock = "${config.home.homeDirectory}/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh";
+in
 {
 
   home.file.".strongbox/agent.sock".source = config.lib.file.mkOutOfStoreSymlink (
     config.home.homeDirectory + "/Library/Group Containers/group.strongbox.mac.mcguill/agent.sock"
   );
 
-  home.sessionVariables."SSH_AUTH_SOCK" = config.home.homeDirectory + "/.strongbox/agent.sock";
+  home.sessionVariables."SSH_AUTH_SOCK" = ssh_agent_sock;
 
   programs.ssh = {
     enable = true;
@@ -18,7 +22,7 @@
     enableDefaultConfig = false;
     settings = {
       "Host *" = {
-        IdentityAgent = "${config.home.homeDirectory}/.strongbox/agent.sock";
+        IdentityAgent = ssh_agent_sock;
         StrictHostKeyChecking = "accept-new";
       };
 
@@ -34,10 +38,9 @@
       };
 
       "git.rishab.org" = {
-        User = "git"; # knot-static accepts git-over-ssh for its `git` user
-        # the same sshd as `homelab`, reached by the user instead of a second
-        # tunnel hostname
+        User = "git";
         ProxyCommand = "${lib.getExe pkgs.cloudflared} access ssh --hostname ssh.rishab.org";
+        IdentityFile = "${config.home.homeDirectory}/.ssh/id_mldsa44_ed25519";
       };
 
       "valhalla" = {
