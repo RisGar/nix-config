@@ -131,7 +131,6 @@
       # Expose fully configured system packages including overlays under config#packages
       legacyPackages."aarch64-darwin" = self.darwinConfigurations."Rishabs-MacBook-Pro".pkgs;
       legacyPackages."x86_64-linux" = self.nixosConfigurations."Rishabs-Homelab".pkgs;
-      nix.registry.config.flake = self;
     };
 
   inputs = {
@@ -189,6 +188,7 @@
     };
     tangled = {
       url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is";
+      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is"; # TODO: pin to 1.20.3 when it releases
       inputs.nixpkgs.follows = "nixpkgs";
     };
     tranquil = {
