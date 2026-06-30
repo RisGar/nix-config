@@ -50,6 +50,8 @@
         "flakes"
         "pipe-operator"
       ];
+      substituters = [ "https://afnix-hydra.s3-bulk-web.afnix.fr/" ];
+      trusted-public-keys = [ "afnix:oqt801y+IwJ09XRtNDQYCKb7zuCw9DQXQk8fDWPkwxM=" ];
     };
 
     gc.automatic = true;
