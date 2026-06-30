@@ -5,7 +5,6 @@
   ...
 }:
 let
-  model = "qwen3.5:4b";
   storageRoot = "/mnt/external/papra";
   dataDir = "/mnt/external/docs";
 
@@ -34,12 +33,6 @@ in
     password="$(cat ${config.sops.secrets.user-rishab.path})"
     printf '%s\n' "$password" "$password" | ${lib.getExe' pkgs.samba "smbpasswd"} -sa rishab
   '';
-
-  services.ollama = {
-    enable = true;
-    syncModels = true; # declarative models
-    loadModels = [ model ];
-  };
 
   apps."files" = {
     port = config.services.papra.environment.PORT;
@@ -92,11 +85,6 @@ in
       DOCUMENT_STORAGE_FILESYSTEM_ROOT = "${storageRoot}/local-documents";
 
       AI_IS_ENABLED = false;
-      AI_CREDITS_IS_ENABLED = false; # no metering for self-hosting
-      OLLAMA_BASE_URL = "http://${config.services.ollama.host}:${toString config.services.ollama.port}/v1";
-      AI_DEFAULT_MODEL = "ollama://${model}";
-      AUTO_TAGGING_ENABLED = false;
-      AUTO_TAGGING_MODEL = "ollama://${model}";
     };
   };
 
