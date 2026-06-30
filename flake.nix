@@ -43,6 +43,9 @@
           '';
     in
     {
+      legacyPackages."aarch64-darwin" = self.darwinConfigurations."Rishabs-MacBook-Pro".pkgs;
+      legacyPackages."x86_64-linux" = self.nixosConfigurations."Rishabs-Homelab".pkgs;
+
       # $ sudo -i darwin-rebuild build --flake .#Rishabs-MacBook-Pro
       darwinConfigurations."Rishabs-MacBook-Pro" = nix-darwin.lib.darwinSystem {
         modules = [
@@ -55,9 +58,10 @@
 
           {
             nixpkgs.source = nixpkgs-patched "aarch64-darwin";
-            nix.registry.nixpkgs.flake = nixpkgs; # Pin flake so nix3 commands use system nixpkgs
-            nix.registry.config.flake = self;
+            nix.registry.nixpkgs.flake = nixpkgs; # pin flake so nix3 commands use system nixpkgs
             nix.nixPath = [ "nixpkgs=${nixpkgs.outPath}" ]; # pin nix path so nix2 commands use system nixpkgs
+
+            nix.registry.config.flake = self; # make it available to use overlay packages in nix3 commands
 
             home-manager = {
               useGlobalPkgs = true;
@@ -84,7 +88,6 @@
               enableRosetta = false;
               user = "rishab";
               autoMigrate = true;
-              # Declarative tap management
               taps = {
                 "homebrew/homebrew-core" = homebrew-core;
                 "homebrew/homebrew-cask" = homebrew-cask;
@@ -126,9 +129,6 @@
         };
       };
 
-      # Expose fully configured system packages including overlays under config#packages
-      legacyPackages."aarch64-darwin" = self.darwinConfigurations."Rishabs-MacBook-Pro".pkgs;
-      legacyPackages."x86_64-linux" = self.nixosConfigurations."Rishabs-Homelab".pkgs;
     };
 
   inputs = {
@@ -172,7 +172,7 @@
       inputs.home-manager.follows = "home-manager";
     };
     nixpkgs-overlay = {
-      url = "github:RisGar/nixpkgs-overlay";
+      url = "git+https://tangled.org/did:plc:2d23bmijyqrinjqzsss3kt4l?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lix = {

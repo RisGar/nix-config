@@ -682,15 +682,16 @@
       "locked": {
         "lastModified": 1796874813,
         "narHash": "sha256-rl8NoLZo9dEUVl8aG87x11Vsi0SSriOa2Vp5pwq9BGA=",
-        "owner": "RisGar",
-        "repo": "nixpkgs-overlay",
+        "ref": "main",
         "rev": "2991be09356e58386b239188c5836843d73ce899",
-        "type": "github"
+        "revCount": 111,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:2d23bmijyqrinjqzsss3kt4l"
       },
       "original": {
-        "owner": "RisGar",
-        "repo": "nixpkgs-overlay",
-        "type": "github"
+        "ref": "main",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:2d23bmijyqrinjqzsss3kt4l"
       }
     },
     "nixpkgs-pds": {
