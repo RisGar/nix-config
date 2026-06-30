@@ -1,13 +1,14 @@
-{ config, lib, ... }: {
+{ config, ... }: {
 
   apps."timeline" = {
-    port = config.services.dawarich.webPort;
+    socket = config.services.dawarich.unixSocket;
   };
   sops.secrets."dawarich" = { };
 
   services.dawarich = {
     enable = true;
-    webPort = 3035;
+    webPort = null;
+    unixSocket = "/run/dawarich/web.sock";
     localDomain = config.apps."timeline".hostname;
     configureNginx = false; # Use Caddy instead
     environment = {
@@ -22,4 +23,6 @@
     };
     extraEnvFiles = [ config.sops.secrets.dawarich.path ];
   };
+
+  systemd.sockets.dawarich-web.socketConfig.SocketGroup = config.services.caddy.group;
 }
