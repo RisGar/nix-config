@@ -136,7 +136,7 @@
 
   inputs = {
     nixpkgs = {
-      url = "github:NixOS/nixpkgs/nixos-unstable";
+      url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     };
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";
@@ -150,7 +150,7 @@
       url = "github:zhaofengli/nix-homebrew";
     };
     disko = {
-      url = "github:nix-community/disko/pull/1277/head"; # TODO wait for merge
+      url = "github:nix-community/disko/pull/1277/head"; # TODO: wait for merge
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sops-nix = {
