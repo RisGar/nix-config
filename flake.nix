@@ -24,29 +24,11 @@
       ...
     }:
     let
-      nixpkgs-patched =
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        pkgs.runCommand "nixpkgs-patched"
-          {
-            nativeBuildInputs = [ pkgs.git ];
-          }
-          ''
-            cp -R ${nixpkgs} $out
-            chmod -R u+w $out
-            cd $out
-            ${nixpkgs.lib.concatMapStringsSep "\n" (
-              patch: "git apply --whitespace=nowarn ${nixpkgs.lib.escapeShellArg "${patch}"}"
-            ) (nixpkgs.lib.filesystem.listFilesRecursive ./patches)}
-          '';
     in
     {
       legacyPackages."aarch64-darwin" = self.darwinConfigurations."Rishabs-MacBook-Pro".pkgs;
       legacyPackages."x86_64-linux" = self.nixosConfigurations."Rishabs-Homelab".pkgs;
 
-      # $ sudo -i darwin-rebuild build --flake .#Rishabs-MacBook-Pro
       darwinConfigurations."Rishabs-MacBook-Pro" = nix-darwin.lib.darwinSystem {
         modules = [
           home-manager.darwinModules.default
@@ -57,7 +39,7 @@
           ./hosts/macbook
 
           {
-            nixpkgs.source = nixpkgs-patched "aarch64-darwin";
+            nixpkgs.source = nixpkgs-overlay.nixpkgs-patched."aarch64-darwin";
             nix.registry.nixpkgs.flake = nixpkgs; # pin flake so nix3 commands use system nixpkgs
             nix.nixPath = [ "nixpkgs=${nixpkgs.outPath}" ]; # pin nix path so nix2 commands use system nixpkgs
 
@@ -129,11 +111,8 @@
       };
 
       nixosConfigurations."study-usb" = nixpkgs.lib.nixosSystem {
-        modules = [
-          ./hosts/study-usb
-        ];
-        specialArgs = {
-        };
+        modules = [ ./hosts/study-usb ];
+        specialArgs = { };
       };
 
     };
