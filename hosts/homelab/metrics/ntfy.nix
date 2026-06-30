@@ -21,7 +21,9 @@ in
 
   sops.templates."ntfy-env" = {
     content = ''
-      NTFY_AUTH_USERS=rishab:${config.sops.placeholder."ntfy/user-hash"}:user
+      NTFY_AUTH_USERS=rishab:${config.sops.placeholder."ntfy/user-hash"}:user,grafana:${
+        config.sops.placeholder."ntfy/grafana-hash"
+      }:user
       NTFY_AUTH_TOKENS=grafana:${config.sops.placeholder."ntfy/token"}:grafana-alerts
     '';
   };
