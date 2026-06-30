@@ -71,6 +71,10 @@
     pkgs.fish
   ];
 
+  programs.zsh = {
+    histFile = "$XDG_STATE_HOME/zsh/history";
+  };
+
   # Use Touch ID or Apple Watch for sudo auth
   security.pam.services.sudo_local.touchIdAuth = true;
   security.pam.services.sudo_local.reattach = true;
