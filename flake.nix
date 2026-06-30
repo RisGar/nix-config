@@ -114,8 +114,6 @@
           ./hosts/homelab
         ];
         specialArgs = {
-          # ci.nix links the flake's microVM image; git/knot-static.nix overrides
-          # knot-static's package (see the AWS_LC_SYS_USE_SYSTEM note there)
           inherit tangled yumak;
         };
       };
@@ -187,8 +185,7 @@
       inputs.lix.follows = "lix";
     };
     tangled = {
-      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is";
-      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is"; # TODO: pin to 1.20.3 when it releases
+      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is?ref=master"; # TODO: pin to 1.20.3 when it releases
       inputs.nixpkgs.follows = "nixpkgs";
     };
     tranquil = {
