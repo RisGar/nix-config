@@ -64,7 +64,7 @@ in
             diskMiB = 102400;
           };
           workflow = {
-            memoryMiB = 4096;
+            memoryMiB = 6144;
             vcpus = 2;
             diskMiB = 40960;
           };
