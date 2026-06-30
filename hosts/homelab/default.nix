@@ -9,17 +9,20 @@
   imports = [
     ./ai.nix
     ./auth.nix
+    ./backup
+    ./bookmarks.nix
+    ./git
     ./disk-config.nix
+    ./files.nix
     ./hardware-configuration.nix
     ./location.nix
     ./media.nix
-    ./metrics.nix
-    ./nfs.nix
+    ./metrics
     ./photos.nix
+    ./pds.nix
     ./static
     ./recipes.nix
     ./reverse-proxy.nix
-    ./samba.nix
     ./torrent.nix
     ./sharing.nix
   ];
@@ -95,12 +98,11 @@
       hashedPasswordFile = config.sops.secrets.user-rishab.path;
       description = "default user";
       extraGroups = [
-        "networkmanager"
-        "wheel"
-        "podman"
-        "samba"
-        "transmission" # write access to the transmission download dir
         "users"
+        "wheel"
+        "samba"
+        config.services.transmission.group
+        config.services.papra.group
       ];
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKmBZ3bwIN+dktLVqVRq8DxFuz8Obm0dEt3wr1+ahTHQ"
@@ -125,15 +127,13 @@
         "flakes"
         # "pipe-operator"
       ];
+      auto-optimise-store = true;
+      extra-substituters = [ "https://tranquil.cachix.org" ];
+      extra-trusted-public-keys = [
+        "tranquil.cachix.org-1:PoO+mGL6a6LcJiPakMDHN4E218/ei/7v2sxeDtNkSRg="
+      ];
     };
-
-    virtualisation.containers.enable = true;
-    virtualisation.oci-containers.backend = "podman";
-    virtualisation.podman = {
-      enable = true;
-      dockerSocket.enable = true;
-      defaultNetwork.settings.dns_enabled = true;
-    };
+    nix.gc.automatic = true;
 
     fileSystems = {
       "/mnt/external" = {
@@ -189,21 +189,5 @@
         contactEmail = "privacy@${config.vars.FQDN}";
       };
     };
-
-    # services.karakeep = {
-    #   enable = true;
-    # };
-
-    # virtualisation.oci-containers.containers.anilist-mal-sync = {
-    #   volumes = [
-    #     "tokens:/home/appuser/.config/anilist-mal-sync"
-    #   ];
-    #   environmentFiles = [ config.sops.secrets.anilist-mal-sync.path ];
-    #   environment = {
-    #     WATCH_INTERVAL = "12h";
-    #   };
-    #   ports = [ "18080:18080" ];
-    #   image = "ghcr.io/bigspawn/anilist-mal-sync:latest";
-    # };
   };
 }
