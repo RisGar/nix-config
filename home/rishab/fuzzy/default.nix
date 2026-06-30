@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  disko,
   ...
 }:
 let
@@ -9,6 +10,8 @@ let
   sesh = lib.getExe config.programs.sesh.package;
   tmux = lib.getExe config.programs.tmux.package;
   tldr = lib.getExe pkgs.tlrc;
+
+  system = pkgs.stdenv.hostPlatform.system;
 in
 {
   programs.fzf = {
@@ -39,6 +42,13 @@ in
 
   programs.television = {
     enable = true;
+    extraPackages = [
+      config.programs.fd.package
+      config.programs.bat.package
+      config.programs.ripgrep.package
+      config.programs.sesh.package
+      pkgs.tlrc
+    ];
     settings = {
       ui = {
         theme_overrides = with config.lib.stylix.colors.withHashtag; {
@@ -64,7 +74,12 @@ in
         metadata = {
           name = "sesh";
           description = "tmux session manager";
+          requirements = [
+            "sesh"
+            "fd"
+          ];
         };
+
         source = {
           ansi = true;
           frecency = false;
@@ -85,9 +100,11 @@ in
             }
           ];
         };
+
         preview = {
           command = "set res '{strip_ansi|split: :1..|join: }'; if ${tmux} has-session -t \"=$res\" 2>/dev/null; ${sesh} preview \"$res\"; else if test -d \"${projectDir}/$res\"; ${sesh} preview \"${projectDir}/$res\"; else; ${sesh} preview \"$res\"; end";
         };
+
         keybindings = {
           enter = "actions:connect";
           "ctrl-d" = [
@@ -95,42 +112,18 @@ in
             "reload_source"
           ];
         };
+
         actions = {
           connect = {
             description = "Connect to selected session";
             command = "set res '{strip_ansi|split: :1..|join: }'; if ${tmux} has-session -t \"=$res\" 2>/dev/null; ${sesh} connect \"$res\"; else if test -d \"${projectDir}/$res\"; ${sesh} connect \"${projectDir}/$res\"; else; ${sesh} connect \"$res\"; end";
             mode = "execute";
           };
+
           kill_session = {
             description = "kill selected tmux session";
             command = "${tmux} kill-session -t '{strip_ansi|split: :1..|join: }'";
             mode = "fork";
-          };
-        };
-      };
-      tldr = {
-        metadata = {
-          name = "tldr";
-          description = "browse tldr pages";
-        };
-
-        source = {
-          command = "${tldr} --list";
-        };
-
-        programs = {
-          command = "${tldr} '{0}' --color always";
-        };
-
-        keybindings = {
-          ctrl-e = "actions:open";
-        };
-
-        actions = {
-          open = {
-            description = "open the selected tldr page";
-            command = "${tldr} '{0}'";
-            mode = "execute";
           };
         };
       };
@@ -148,12 +141,6 @@ in
         "darwin"
         "nur"
       ];
-
-      experimental = {
-        render_docs_indexes = {
-          # stylix = "https://nix-community.github.io/stylix/print.html";
-        };
-      };
     };
   };
 }
