@@ -24,14 +24,6 @@
 
   nixpkgs.overlays = [
     nixpkgs-overlay.overlays.default
-    (final: prev: {
-
-      # TODO:
-      nixos-rebuild-ng = prev.nixos-rebuild-ng.overrideAttrs (old: {
-        doCheck = false;
-        doInstallCheck = false;
-      });
-    })
   ];
 
   # Set Git commit hash for darwin-version.
