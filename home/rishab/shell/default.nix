@@ -66,8 +66,6 @@ in
 
     PAGER = lib.getExe pkgs.less;
 
-    # MACOSX_DEPLOYMENT_TARGET = 15;
-
     # Force programs to use XDG dirs
     OPAMROOT = "${config.xdg.dataHome}/opam";
     NODE_REPL_HISTORY = "${config.xdg.dataHome}/node_repl_history";
@@ -250,6 +248,7 @@ in
           wrapProgram $out/bin/starship \
             --prefix PATH : ${lib.makeBinPath extraPackages}
         '';
+        meta.mainProgram = "starship";
       };
   };
 
