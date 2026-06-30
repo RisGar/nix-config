@@ -78,6 +78,8 @@ in
     compressionLevel = 10;
   };
 
+  sops.secrets."restic" = { };
+
   services.restic.backups.homelab = {
     environmentFile = config.sops.secrets.restic.path;
     initialize = true;

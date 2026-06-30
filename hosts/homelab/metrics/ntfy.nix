@@ -6,10 +6,6 @@
 let
   ntfyPort = 2586;
 
-  # The topic name is not a capability any more: auth-default-access is
-  # "deny-all" and only the two ACL rows below exist. Publishing needs the
-  # `grafana` account's token, reading needs an account with a grant. Accounts,
-  # the bcrypt hash and the token all live in sops (see the templates below).
   topic = "homelab-alerts-0491b382";
 
   ntfyUrl = "https://${config.apps."alerting".hostname}";
@@ -18,6 +14,10 @@ in
   apps."alerting" = {
     port = ntfyPort;
   };
+
+  sops.secrets."ntfy/token" = { };
+  sops.secrets."ntfy/user-hash" = { };
+  sops.secrets."ntfy/grafana-hash" = { };
 
   sops.templates."ntfy-env" = {
     content = ''

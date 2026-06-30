@@ -11,6 +11,10 @@
     port = config.services.stump.port;
   };
 
+  sops.secrets."stump" = {
+    owner = "stump";
+  };
+
   services.stump = {
     enable = true;
     environment = {

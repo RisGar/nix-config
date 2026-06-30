@@ -3,6 +3,8 @@
   apps."timeline" = {
     port = config.services.dawarich.webPort;
   };
+  sops.secrets."dawarich" = { };
+
   services.dawarich = {
     enable = true;
     webPort = 3035;

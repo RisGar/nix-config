@@ -9,6 +9,13 @@
   # to the metrics vhost dies with "dial unix ... connect: permission denied".
   users.users.caddy.extraGroups = [ "grafana" ];
 
+  sops.secrets."grafana/oidc-client-secret" = {
+    owner = "grafana";
+  };
+  sops.secrets."grafana/secret-key" = {
+    owner = "grafana";
+  };
+
   services.grafana = {
     enable = true;
     settings = {

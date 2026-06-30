@@ -3,6 +3,8 @@
   apps."photos" = {
     port = config.services.immich.port;
   };
+  sops.secrets."immich-oauth-client-secret" = { };
+
   services.immich = {
     enable = true;
     mediaLocation = "/mnt/external/Photos";

@@ -37,27 +37,6 @@
       defaultSopsFile = ./secrets.yaml;
       age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
       secrets = {
-        "anilist-mal-sync" = { };
-        "nordvpn" = { };
-        "pocket-id" = { };
-        "tandoor" = { };
-        "caddy-oidc" = {
-          owner = "caddy";
-        };
-        "dawarich" = { };
-        "stump" = {
-          owner = "stump";
-        };
-        "immich-oauth-client-secret" = { }; # immich reads this through settings.oauth.clientSecret._secret
-        "grafana/env" = {
-          owner = "grafana";
-        };
-        "grafana/secret-key" = {
-          owner = "grafana";
-        };
-        "cloudflared-creds" = {
-          owner = "cloudflared";
-        };
         "user-rishab" = {
           neededForUsers = true;
         };

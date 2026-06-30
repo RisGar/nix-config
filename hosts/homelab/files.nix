@@ -43,6 +43,9 @@ in
     port = config.services.papra.environment.PORT;
   };
 
+  sops.secrets."papra/auth-secret" = { };
+  sops.secrets."papra/oidc-client-secret" = { };
+
   sops.templates."papra" = {
     content = ''
       AUTH_SECRET=${config.sops.placeholder."papra/auth-secret"}
@@ -97,4 +100,6 @@ in
   };
 
   systemd.services.papra.unitConfig.RequiresMountsFor = [ storageRoot ];
+  sops.secrets."paperless/admin-password" = { };
+  sops.secrets."paperless/oidc-client-secret" = { };
 }
