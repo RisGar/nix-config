@@ -19,6 +19,7 @@ in
 {
   apps."git" = {
     port = 5555;
+    ipv6 = true;
   };
 
   sops.secrets."knot/master-key" = { };
@@ -47,7 +48,7 @@ in
     environmentFile = config.sops.templates."knot-static-env".path;
 
     # its own nginx, which the outer Caddy proxies to (see `apps."git"` above)
-    listen = "127.0.0.1:${toString config.apps."git".port}";
+    listen = "[::1]:${toString config.apps."git".port}";
     nginx.enable = false;
 
     settings.secrets.master_key_env = "KNOT_MASTER_KEY";

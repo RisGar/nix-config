@@ -12,10 +12,12 @@
 
   apps."pass" = {
     port = 8282;
+    ipv6 = true;
   };
   services.yopass = {
     enable = true;
     settings = {
+      ADDRESS = "::1";
       PORT = toString config.apps."pass".port;
       DATABASE = "memcached";
       MEMCACHED = "/run/memcached/memcached.sock";

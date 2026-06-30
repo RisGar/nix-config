@@ -175,14 +175,17 @@
     };
 
     apps."speed" = {
-      port = 8989;
+      port = config.services.librespeed.settings.listen_port;
+      ipv6 = true;
       access = "authenticated";
     };
 
     services.librespeed = {
       enable = true;
       domain = config.apps."speed".hostname;
-      settings.listen_port = config.apps."speed".port;
+      settings = {
+        bind_address = "::1";
+      };
       frontend = {
         enable = true;
         useNginx = false;

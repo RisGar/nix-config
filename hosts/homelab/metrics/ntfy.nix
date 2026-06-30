@@ -13,6 +13,7 @@ in
 {
   apps."alerting" = {
     port = ntfyPort;
+    ipv6 = true;
   };
 
   sops.secrets."ntfy/token" = { };
@@ -48,7 +49,7 @@ in
     settings = {
       base-url = ntfyUrl;
       template-dir = "/etc/ntfy/templates";
-      listen-http = "127.0.0.1:${toString ntfyPort}";
+      listen-http = "[::1]:${toString ntfyPort}";
       behind-proxy = true;
       proxy-trusted-hosts = "127.0.0.1,::1";
       upstream-base-url = "https://ntfy.sh";

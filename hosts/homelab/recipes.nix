@@ -6,13 +6,14 @@
 {
   apps."recipes" = {
     port = 8082;
+    ipv6 = true;
   };
 
   sops.secrets."mealie" = { };
 
   services.mealie = {
     enable = true;
-    listenAddress = "127.0.0.1";
+    listenAddress = "::1";
     port = config.apps."recipes".port;
 
     # EnvironmentFile providing OIDC_CLIENT_SECRET (sops key `mealie`).

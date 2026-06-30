@@ -2,6 +2,7 @@
 
   apps."photos" = {
     port = config.services.immich.port;
+    ipv6 = true;
   };
   sops.secrets."immich-oauth-client-secret" = { };
 

@@ -9,6 +9,7 @@
 
   apps."manga" = {
     port = config.services.stump.port;
+    ipv6 = true;
   };
 
   sops.secrets."stump" = {
@@ -17,6 +18,7 @@
 
   services.stump = {
     enable = true;
+    ip = "::1";
     environment = {
       STUMP_OIDC_ENABLED = "true";
       STUMP_OIDC_ISSUER_URL = "https://auth.rishab.org";
