@@ -87,8 +87,8 @@
             "g"
             "r"
           ];
-          run = "shell -- ya emit cd '$(git rev-parse --show-toplevel)'";
-          desc = "go to git root";
+          run = "shell -- ya emit cd '$(jj root)'";
+          desc = "go to jj root";
         }
 
       ];
