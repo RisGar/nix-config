@@ -26,11 +26,21 @@
     let
       nixpkgs-patched =
         system:
-        nixpkgs.legacyPackages.${system}.applyPatches {
-          name = "nixpkgs-patched";
-          src = nixpkgs;
-          patches = nixpkgs.lib.filesystem.listFilesRecursive ./patches;
-        };
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.runCommand "nixpkgs-patched"
+          {
+            nativeBuildInputs = [ pkgs.git ];
+          }
+          ''
+            cp -R ${nixpkgs} $out
+            chmod -R u+w $out
+            cd $out
+            ${nixpkgs.lib.concatMapStringsSep "\n" (
+              patch: "git apply --whitespace=nowarn ${nixpkgs.lib.escapeShellArg "${patch}"}"
+            ) (nixpkgs.lib.filesystem.listFilesRecursive ./patches)}
+          '';
     in
     {
       # $ sudo -i darwin-rebuild build --flake .#Rishabs-MacBook-Pro
