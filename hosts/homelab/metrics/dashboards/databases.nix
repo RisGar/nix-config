@@ -24,8 +24,8 @@
       noValue = "not scraped";
     })
     (mkStat {
-      title = "Redis (immich cache)";
-      expr = "min(redis_up)";
+      title = "Redis (immich, dawarich)";
+      expr = "min by (instance) (redis_up)";
       x = 6;
       y = 0;
       mappings = okFailedMappings;
@@ -39,7 +39,7 @@
     })
     (mkStat {
       title = "Redis memory";
-      expr = "max(redis_memory_used_bytes)";
+      expr = "sum by (instance) (redis_memory_used_bytes)";
       x = 18;
       y = 0;
       unit = "bytes";
