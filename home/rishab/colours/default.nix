@@ -39,6 +39,7 @@
       jjui.enable = false; # TODO
       qt.enable = false; # Doesn't work on macOS
       zellij.enable = true;
+      opencode.enable = true; # TODO
       # TODO: obsidian, opencode, neovim
     };
   };
