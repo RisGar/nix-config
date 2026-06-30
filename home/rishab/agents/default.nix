@@ -33,17 +33,12 @@ in
     };
   };
 
-  xdg.configFile."opencode/AGENTS.md".source = ./AGENTS.md;
-
-  # the morpheus API key must not end up in the world-readable store, so sops
-  # renders it to 0400 file at activation and opencode pulls it in at runtime
-  # through its {file:…} substitution. `content` is the bare placeholder on
-  # purpose: a heredoc would append a newline and corrupt the key.
-  sops.templates."morpheus-key".content = config.sops.placeholder.morpheus;
-
+  sops.templates."morpheus-key".content = config.sops.placeholder.morpheus; # key file for morpheus to load via {file:}
   programs.opencode = {
     enable = true;
+    mutableSettings = false;
     enableMcpIntegration = true;
+    context = ./AGENTS.md;
     settings = lib.recursiveUpdate (builtins.fromJSON (builtins.readFile ./opencode.json)) {
       providers.morpheus.settings.apiKey = "{file:${config.sops.templates."morpheus-key".path}}";
     };
@@ -52,35 +47,39 @@ in
     };
   };
 
+  home.file.".gemini/antigravity-cli/settings.json".force = true;
+  programs.antigravity-cli = {
+    enable = true;
+    enableMcpIntegration = true;
+    context = {
+      GEMINI = lib.readFile ./AGENTS.md;
+    };
+    skills = {
+      find-docs = ./skills/find-docs;
+      nix-search = "${nix-search-src}/skills/nix-search";
+    };
+    settings = {
+      colorScheme = "terminal";
+      altScreenMode = "always";
+      toolPermission = "proceed-in-sandbox";
+      artifactReviewPolicy = "asks-for-review";
+      notifications = true;
+      showTips = true;
+      showFeedbackSurvey = false;
+      editor = lib.getExe pkgs.nvim;
+      allowNonWorkspaceAccess = false;
+      enableTerminalSandbox = true;
+      enableTelemetry = false;
+      verbosity = "high";
+      runningLightSpeed = "medium";
+      model = "Gemini 3.8 Flash (High)";
+      useG1Credits = true;
+    };
+  };
+
   services.ollama = {
     enable = true;
   };
-
-  # programs.claude-code = {
-  #   enable = true;
-  #   configDir = "${config.xdg.configHome}/claude";
-  #   enableMcpIntegration = true;
-  #   package = pkgs.symlinkJoin {
-  #     name = "claude-code-deepseek";
-  #
-  #     inherit (pkgs.claude-code) meta version;
-  #
-  #     paths = [ pkgs.claude-code ];
-  #     buildInputs = [ pkgs.makeWrapper ];
-  #     postBuild = ''
-  #       wrapProgram $out/bin/claude \
-  #         --set ANTHROPIC_BASE_URL "https://api.deepseek.com/anthropic" \
-  #         --run 'export ANTHROPIC_AUTH_TOKEN=$(cat ${config.sops.secrets.deepseek.path})' \
-  #         --set ANTHROPIC_MODEL "deepseek-v4-pro[1m]" \
-  #         --set ANTHROPIC_DEFAULT_OPUS_MODEL "deepseek-v4-pro[1m]" \
-  #         --set ANTHROPIC_DEFAULT_SONNET_MODEL "deepseek-v4-pro[1m]" \
-  #         --set ANTHROPIC_DEFAULT_HAIKU_MODEL "deepseek-v4-flash" \
-  #         --set CLAUDE_CODE_SUBAGENT_MODEL "deepseek-v4-flash" \
-  #         --set CLAUDE_CODE_EFFORT_LEVEL "max" \
-  #         --set CLAUDE_CODE_AUTO_COMPACT_WINDOW "786432"
-  #     '';
-  #   };
-  # };
 
   sops.templates.".reasonix-env".content = ''
     DEEPSEEK_API_KEY=${config.sops.placeholder.deepseek}
@@ -92,4 +91,7 @@ in
   home.sessionVariables = {
     REASONIX_HOME = "${config.xdg.configHome}/reasonix";
   };
+  home.packages = with pkgs; [
+    reasonix
+  ];
 }
