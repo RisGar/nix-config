@@ -129,10 +129,6 @@
         "flakes"
       ];
       auto-optimise-store = true;
-      extra-substituters = [ "https://tranquil.cachix.org" ];
-      extra-trusted-public-keys = [
-        "tranquil.cachix.org-1:PoO+mGL6a6LcJiPakMDHN4E218/ei/7v2sxeDtNkSRg="
-      ];
     };
     nix.gc.automatic = true;
 
