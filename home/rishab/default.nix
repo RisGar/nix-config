@@ -236,5 +236,29 @@
     # Disable warning
     programs.man.generateCaches = false;
 
+    xdg.configFile."caddy/Caddyfile".text = ''
+      dns.localhost {
+          reverse_proxy localhost:6969
+      }
+
+      logseq.localhost {
+          revserse_proxy localhost:12315
+      }
+    '';
+    launchd.agents.caddy = {
+      enable = true;
+      config = {
+        ProgramArguments = lib.strings.splitString " " "${lib.getExe pkgs.caddy} run --config ${config.xdg.configHome}/caddy/Caddyfile --adapter caddyfile";
+        RunAtLoad = true;
+        KeepAlive = true;
+
+        StandardOutPath = "${config.home.homeDirectory}/Library/Logs/caddy.out.log";
+        StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/caddy.err.log";
+      };
+    };
+
+    services.drs150-bridge = {
+      enable = true;
+    };
   };
 }
