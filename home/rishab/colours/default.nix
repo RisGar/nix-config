@@ -35,7 +35,6 @@
       starship.enable = true;
       tmux.enable = true;
       yazi.enable = true;
-      zen-browser.enable = true;
       jjui.enable = false; # TODO
       qt.enable = false; # Doesn't work on macOS
       zellij.enable = true;

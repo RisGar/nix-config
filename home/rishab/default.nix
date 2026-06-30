@@ -6,7 +6,6 @@
   pkgs,
   sops-nix,
   stylix,
-  zen-browser,
   nixpkgs-overlay,
   ...
 }:
@@ -16,7 +15,6 @@
     nix-index-database.homeModules.default
     direnv-instant.homeModules.direnv-instant
     stylix.homeModules.stylix
-    zen-browser.homeModules.twilight
     nixpkgs-overlay.homeManagerModules.default
 
     ./agents

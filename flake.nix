@@ -17,7 +17,6 @@
       nixpkgs-overlay,
       self,
       stylix,
-      zen-browser,
       ...
     }:
     let
@@ -56,7 +55,6 @@
                   direnv-instant
                   nix-index-database
                   nixpkgs-overlay
-                  zen-browser
                   disko
                   ;
               };
@@ -143,11 +141,6 @@
     stylix = {
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
     };
     nixpkgs-overlay = {
       url = "git+https://tangled.org/did:plc:2d23bmijyqrinjqzsss3kt4l?ref=main";

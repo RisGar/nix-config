@@ -5,11 +5,6 @@
   ...
 }:
 {
-  programs.zen-browser = {
-    enable = false;
-    setAsDefaultBrowser = true;
-  };
-
   home.packages = [
     pkgs.captive-browser
   ];
