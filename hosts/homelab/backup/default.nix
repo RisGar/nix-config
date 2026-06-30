@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   dataDir = "/mnt/external";
 
@@ -15,11 +20,13 @@ let
     "/var/lib/grafana" # dashboards, users, datasources
     "/var/lib/immich" # ml state/config; the media itself is on dataDir
     "/var/lib/jellyfin" # library db, metadata, watch state
+    "/var/lib/karakeep" # bookmark db, assets, screenshots
     "/var/lib/papra" # documents are on dataDir, the db is dumped separately
+    "/var/lib/paperless" # index, celery db and the generated secret key (documents are on dataDir)
     "/var/lib/pocket-id" # identity provider state, everything depends on it
     "/var/lib/samba" # samba state and usershares
     "/var/lib/stump" # manga library
-    "/var/lib/tandoor-recipes" # media/static
+    "/var/lib/private/mealie" # DynamicUser state dir (/var/lib/mealie is a symlink; restic stores symlinks, so the real path is needed)
     "/var/lib/transmission" # torrent resume state
   ];
 
@@ -50,6 +57,16 @@ let
       src = "/var/lib/jellyfin/data/jellyfin.db";
       dest = "jellyfin.sqlite";
     }
+    {
+      name = "mealie";
+      src = "/var/lib/private/mealie/mealie.db";
+      dest = "mealie.sqlite";
+    }
+    {
+      name = "karakeep";
+      src = "/var/lib/karakeep/db.db";
+      dest = "karakeep.sqlite";
+    }
   ];
 
   dumpSqlite = db: ''
@@ -62,14 +79,10 @@ let
 in
 {
   imports = [
-    # status metrics + Grafana dashboard, hooks itself onto the restic unit
     ./metrics.nix
   ];
 
-  # Postgres (immich, dawarich, tandoor_recipes) is dumped by NixOS itself: it
-  # keeps the current and the previous dump of every database in
-  # /var/backup/postgresql, which restic then picks up. If a dump fails, the
-  # previous one is still there.
+  # pg is dumped by nixos itself
   services.postgresqlBackup = {
     enable = true;
     backupAll = true;
@@ -92,7 +105,6 @@ in
     ++ serviceDirs;
 
     exclude = [
-      # TimeMachine and media libraries
       "${dataDir}/TimeMachine"
       "${dataDir}/Library"
       "${dataDir}/Movies"
@@ -102,6 +114,12 @@ in
       "${dataDir}/Manga"
       "${dataDir}/.Trash-0"
       "${dataDir}/.Trash-1000"
+      "${dataDir}/knot-static/out"
+      "${dataDir}/spindle/repos"
+      "${dataDir}/spindle/cache"
+      "${dataDir}/spindle/images"
+      "${dataDir}/spindle/overlay"
+      "${dataDir}/spindle/logs"
     ]
     # live sqlite files are replaced by the dumps from backupPrepareCommand
     ++ lib.concatMap (db: [
@@ -122,8 +140,11 @@ in
 
     pruneOpts = [
       "--keep-daily 7"
-      "--keep-weekly 4"
-      "--keep-monthly 6"
+      "--keep-weekly 5"
+      "--keep-monthly 12"
+      "--keep-yearly 3"
+      "--keep-tag manual"
+      "--max-repack-size 10G"
     ];
 
     extraBackupArgs = [
