@@ -62,4 +62,10 @@ in
   };
 
   systemd.services.tranquil-pds.serviceConfig.ReadWritePaths = [ dataDir ]; # blobs live on external disk
+
+  systemd.services.tranquil-pds.restartTriggers = [
+    config.environment.etc."tranquil-pds/config.toml".source
+  ];
+
+  sops.secrets."tranquil-pds-env".restartUnits = [ "tranquil-pds.service" ];
 }
