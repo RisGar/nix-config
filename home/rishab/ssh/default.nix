@@ -32,6 +32,13 @@
         ProxyCommand = "${lib.getExe pkgs.cloudflared} access ssh --hostname %h";
       };
 
+      "git.rishab.org" = {
+        User = "git"; # knot-static accepts git-over-ssh for its `git` user
+        # the same sshd as `homelab`, reached by the user instead of a second
+        # tunnel hostname
+        ProxyCommand = "${lib.getExe pkgs.cloudflared} access ssh --hostname ssh.rishab.org";
+      };
+
       "valhalla" = {
         Hostname = "valhalla.fs.tum.de";
         User = "garg";
