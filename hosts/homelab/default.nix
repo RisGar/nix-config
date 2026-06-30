@@ -147,6 +147,8 @@
       };
     };
 
+    systemd.tmpfiles.rules = [ "d /mnt/external 0755 root root -" ];
+
     networking = {
       hostName = "Rishabs-Homelab";
       hostId = "a526fc5e";
