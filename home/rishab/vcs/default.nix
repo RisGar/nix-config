@@ -76,7 +76,7 @@ in
           diff-editor = [
             (lib.getExe pkgs.nvim)
             "-c"
-            "DiffEditor $left $right $output"
+            "HunkDiffEditor $left $right $output"
           ];
           diff-intructions = false;
           show-cryptographic-signatures = true;
