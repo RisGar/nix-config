@@ -2,16 +2,12 @@
   config,
   lib,
   pkgs,
-  disko,
   ...
 }:
 let
   projectDir = config.xdg.userDirs.projects;
   sesh = lib.getExe config.programs.sesh.package;
   tmux = lib.getExe config.programs.tmux.package;
-  tldr = lib.getExe pkgs.tlrc;
-
-  system = pkgs.stdenv.hostPlatform.system;
 in
 {
   programs.fzf = {
