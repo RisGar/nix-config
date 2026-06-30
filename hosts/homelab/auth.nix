@@ -3,26 +3,36 @@
   ...
 }:
 let
-  appCfg = config.apps;
+  socket = "/run/pocket-id/pocket-id.sock";
 in
 {
+
+  sops.secrets."pocket-id" = { };
 
   services.pocket-id = {
     enable = true;
     settings = {
       ANALYTICS_DISABLED = true;
-      APP_URL = "https://${appCfg."auth".hostname}";
+      APP_URL = "https://${config.apps."auth".hostname}";
       TRUST_PROXY = true;
-      PORT = appCfg."auth".port;
-      HOST = "127.0.0.1";
+      SYSTEMD_SOCKET = true;
     };
     environmentFile = config.sops.secrets.pocket-id.path;
   };
 
-  apps = {
-    "auth" = {
-      port = 1441;
+  systemd.sockets.pocket-id = {
+    wantedBy = [ "sockets.target" ];
+    listenStreams = [ socket ];
+    socketConfig = {
+      SocketUser = "caddy";
+      SocketGroup = "caddy";
+      SocketMode = "0660";
+      RuntimeDirectory = "pocket-id";
     };
+  };
+
+  apps."auth" = {
+    inherit socket;
   };
 
 }
