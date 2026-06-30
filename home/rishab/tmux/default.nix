@@ -117,9 +117,9 @@
     };
   };
 
-  # TODO
+  # TODO: zellij instead of tmux? -> but it doesn't support the new KGP
   programs.zellij = {
-    enable = true;
+    enable = false;
     # enableFishIntegration = true;
     # attachExistingSession = true;
     # exitShellOnExit = true;
