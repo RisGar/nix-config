@@ -67,14 +67,15 @@
     vars.hostname = "Rishabs-MacBook-Pro";
 
     home.packages = with pkgs; [
-      bear
       # stirling-pdf
       # xquartz # TODO
       # zotero # TODO: crashes
+      airband
       airdrop-cli
       aldente
       babelfish
       beamMinimal29Packages.erlang # for gleescript
+      bear
       bun
       clang
       clang-manpages
