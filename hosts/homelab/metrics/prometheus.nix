@@ -6,8 +6,6 @@ in
   services.prometheus = {
     enable = true;
     port = 9090;
-    # Only Caddy reaches this (through the metrics vhost) and only Prometheus
-    # reaches the exporters, both from localhost.
     listenAddress = "127.0.0.1";
 
     exporters.node = {
@@ -17,8 +15,7 @@ in
       listenAddress = "127.0.0.1";
     };
 
-    # Exporters themselves are enabled in ./exporters.nix; the ports are read
-    # back from their options so the two files cannot drift apart.
+    # Exporters themselves are enabled in ./exporters.nix; the ports are read back from their options so the two files cannot drift apart.
     scrapeConfigs = [
       {
         job_name = "prometheus";
@@ -26,11 +23,13 @@ in
       }
       {
         job_name = "node";
-        static_configs = [ { targets = [(exporterTarget "node")]; } ];
+        static_configs = [ { targets = [ (exporterTarget "node") ]; } ];
       }
       {
         job_name = "yopass";
-        static_configs = [ { targets = [ "127.0.0.1:${toString config.services.yopass.settings.METRICS_PORT}" ]; } ];
+        static_configs = [
+          { targets = [ "127.0.0.1:${toString config.services.yopass.settings.METRICS_PORT}" ]; }
+        ];
       }
       {
         job_name = "caddy";
