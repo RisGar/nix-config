@@ -8,6 +8,7 @@
 
   imports = [
     ./ai.nix
+    ./anime-sync.nix
     ./auth.nix
     ./backup
     ./bookmarks.nix
@@ -35,7 +36,6 @@
     };
   };
 
-  # nixos-anywhere --flake .#homelab --generate-hardware-config nixos-generate-config ./hosts/homelab/hardware-configuration.nix <hostname>
   config = {
     sops = {
       defaultSopsFile = ./secrets.yaml;

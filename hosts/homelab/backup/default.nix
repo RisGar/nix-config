@@ -15,6 +15,7 @@ let
 
   # state directories of the services whose data is worth restoring
   serviceDirs = [
+    "/var/lib/private/anilist-mal-sync" # DynamicUser state dir
     "/var/lib/caddy" # internal CA, autosaved config
     "/var/lib/dawarich" # public/ files
     "/var/lib/grafana" # dashboards, users, datasources
