@@ -44,8 +44,31 @@ in
         static_configs = [ { targets = [ (exporterTarget "postgres") ]; } ];
       }
       {
+        # redis_exporter's multi-target mode: one process, one job, a target per instance
         job_name = "redis";
-        static_configs = [ { targets = [ (exporterTarget "redis") ]; } ];
+        metrics_path = "/scrape";
+        static_configs = [
+          {
+            targets = [
+              "unix:///run/redis-immich/redis.sock" # immich's cache
+              "unix:///run/redis-dawarich/redis.sock" # dawarich's cache
+            ];
+          }
+        ];
+        relabel_configs = [
+          {
+            source_labels = [ "__address__" ];
+            target_label = "__param_target";
+          }
+          {
+            source_labels = [ "__param_target" ];
+            target_label = "instance";
+          }
+          {
+            target_label = "__address__";
+            replacement = exporterTarget "redis";
+          }
+        ];
       }
       {
         job_name = "smartctl";
