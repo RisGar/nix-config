@@ -24,6 +24,8 @@ in
     home.file.".ssh/git_allowed_signers".text =
       "mail@rishab-garg.de ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKmBZ3bwIN+dktLVqVRq8DxFuz8Obm0dEt3wr1+ahTHQ mail@rishab-garg.de";
 
+    vcs.signingBackend = "ssh";
+
     programs.git = {
       enable = true;
 
