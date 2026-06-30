@@ -35,11 +35,7 @@ let
 
   dashboard = {
     uid = "restic-backups";
-    title = "Backups (restic)";
-    tags = [
-      "backup"
-      "restic"
-    ];
+    title = "Backups";
     timezone = "browser";
     schemaVersion = 39;
     version = 1;
@@ -206,8 +202,10 @@ in
     extraFlags = [ "--collector.textfile.directory=${metricsDir}" ];
   };
 
-  services.grafana.provision.dashboards.settings = mkDashboardsProvisioning "backups" {
-    backups = dashboard;
+  services.grafana.provision.dashboards.settings = mkDashboardsProvisioning {
+    name = "backups";
+    dashboards.backups = dashboard;
+    folder = "Homelab";
   };
 
   systemd.tmpfiles.rules = [
@@ -241,6 +239,8 @@ in
     serviceConfig = {
       Type = "oneshot";
       EnvironmentFile = config.sops.secrets.restic.path;
+      CacheDirectory = "restic-backup-metrics";
+      Environment = "RESTIC_CACHE_DIR=%C";
       # the repo lives on the NAS, don't wedge the unit if it is unreachable
       TimeoutStartSec = "5min";
     };
@@ -257,6 +257,7 @@ in
       restic=${lib.getExe pkgs.restic}
 
       success=0
+      running=0
       exit_code=0
       last_run_ts=0
       snapshots_total=0
@@ -268,18 +269,27 @@ in
       pg_dump_ts=0
 
       # systemd's verdict on the last run
+      num() {
+        case "$1" in
+          "" | *[!0-9]*) echo 0 ;;
+          *) echo "$1" ;;
+        esac
+      }
       result=$($systemctl show -p Result --value $unit 2>/dev/null || echo unknown)
       exit_code=$($systemctl show -p ExecMainStatus --value $unit 2>/dev/null || echo 0)
       last_run=$($systemctl show -p InactiveExitTimestamp --value $unit 2>/dev/null || echo n/a)
       if [ -n "$last_run" ] && [ "$last_run" != "n/a" ]; then
         last_run_ts=$($date -d "$last_run" +%s 2>/dev/null || echo 0)
       fi
-      if [ "$result" = "success" ]; then
+      case "$state" in
+        activating | active | reloading) running=1 ;;
+      esac
+      if [ "$result" = "success" ] && [ "$running" = "0" ]; then
         success=1
       fi
 
       # repository truth
-      snapshots_json=$($restic snapshots --json 2>/dev/null || echo '[]')
+      snapshots_json=$($restic snapshots --json || echo '[]')
       snapshots_total=$(printf '%s' "$snapshots_json" | $jq 'length' 2>/dev/null || echo 0)
       last_time=$(printf '%s' "$snapshots_json" | $jq -r 'sort_by(.time) | last | .time // ""' 2>/dev/null || echo "")
       if [ -n "$last_time" ]; then
@@ -288,36 +298,39 @@ in
       data_added=$(printf '%s' "$snapshots_json" | $jq -r 'sort_by(.time) | last | .summary.data_added // 0' 2>/dev/null || echo 0)
       processed=$(printf '%s' "$snapshots_json" | $jq -r 'sort_by(.time) | last | .summary.total_bytes_processed // 0' 2>/dev/null || echo 0)
       files_new=$(printf '%s' "$snapshots_json" | $jq -r 'sort_by(.time) | last | .summary.files_new // 0' 2>/dev/null || echo 0)
-      repo_size=$($restic stats --json --mode raw-data 2>/dev/null | $jq -r '.total_size // 0' 2>/dev/null || echo 0)
+      repo_size=$($restic stats --json --mode raw-data | $jq -r '.total_size // 0' 2>/dev/null || echo 0)
 
       # newest postgres dump, written by services.postgresqlBackup
       if [ -d /var/backup/postgresql ]; then
         pg_dump_ts=$(${pkgs.findutils}/bin/find /var/backup/postgresql -type f -name '*.sql*' -printf '%T@\n' 2>/dev/null |
-          ${coreutils}/sort -n | ${coreutils}/tail -n1 | ${coreutils}/cut -d. -f1 || echo 0)
+          ${coreutils}/sort -n | ${coreutils}/tail -n1 | ${coreutils}/cut -d. -f1 || true)
       fi
 
       {
+        echo '# HELP restic_backup_in_progress 1 while a backup run is still going.'
+        echo '# TYPE restic_backup_in_progress gauge'
+        echo "restic_backup_in_progress $(num "$running")"
         echo '# HELP restic_backup_last_run_success 1 when the last run exited cleanly.'
         echo '# TYPE restic_backup_last_run_success gauge'
-        echo "restic_backup_last_run_success $success"
+        echo "restic_backup_last_run_success $(num "$success")"
         echo '# TYPE restic_backup_last_run_exit_code gauge'
-        echo "restic_backup_last_run_exit_code $exit_code"
+        echo "restic_backup_last_run_exit_code $(num "$exit_code")"
         echo '# TYPE restic_backup_last_run_timestamp_seconds gauge'
-        echo "restic_backup_last_run_timestamp_seconds $last_run_ts"
+        echo "restic_backup_last_run_timestamp_seconds $(num "$last_run_ts")"
         echo '# TYPE restic_snapshots_total gauge'
-        echo "restic_snapshots_total $snapshots_total"
+        echo "restic_snapshots_total $(num "$snapshots_total")"
         echo '# TYPE restic_last_snapshot_timestamp_seconds gauge'
-        echo "restic_last_snapshot_timestamp_seconds $last_snapshot_ts"
+        echo "restic_last_snapshot_timestamp_seconds $(num "$last_snapshot_ts")"
         echo '# TYPE restic_last_snapshot_data_added_bytes gauge'
-        echo "restic_last_snapshot_data_added_bytes $data_added"
+        echo "restic_last_snapshot_data_added_bytes $(num "$data_added")"
         echo '# TYPE restic_last_snapshot_processed_bytes gauge'
-        echo "restic_last_snapshot_processed_bytes $processed"
+        echo "restic_last_snapshot_processed_bytes $(num "$processed")"
         echo '# TYPE restic_last_snapshot_files_new gauge'
-        echo "restic_last_snapshot_files_new $files_new"
+        echo "restic_last_snapshot_files_new $(num "$files_new")"
         echo '# TYPE restic_repo_size_bytes gauge'
-        echo "restic_repo_size_bytes $repo_size"
+        echo "restic_repo_size_bytes $(num "$repo_size")"
         echo '# TYPE restic_postgres_dump_timestamp_seconds gauge'
-        echo "restic_postgres_dump_timestamp_seconds $pg_dump_ts"
+        echo "restic_postgres_dump_timestamp_seconds $(num "$pg_dump_ts")"
       } > "$tmp_file"
 
       ${coreutils}/chmod 0644 "$tmp_file"
