@@ -11,20 +11,21 @@
     ./auth.nix
     ./backup
     ./bookmarks.nix
-    ./git
     ./disk-config.nix
     ./files.nix
+    ./git
     ./hardware-configuration.nix
     ./location.nix
     ./media.nix
     ./metrics
-    ./photos.nix
     ./pds.nix
-    ./static
+    ./photos.nix
     ./recipes.nix
     ./reverse-proxy.nix
-    ./torrent.nix
     ./sharing.nix
+    ./speedtest.nix
+    ./static
+    ./torrent.nix
   ];
 
   options = {
@@ -168,25 +169,6 @@
     security.sudo = {
       wheelNeedsPassword = false;
       execWheelOnly = true;
-    };
-
-    apps."speed" = {
-      port = config.services.librespeed.settings.listen_port;
-      ipv6 = true;
-      access = "authenticated";
-    };
-
-    services.librespeed = {
-      enable = true;
-      domain = config.apps."speed".hostname;
-      settings = {
-        bind_address = "::1";
-      };
-      frontend = {
-        enable = true;
-        useNginx = false;
-        contactEmail = "privacy@${config.vars.FQDN}";
-      };
     };
   };
 }
