@@ -56,6 +56,7 @@
           {
             nixpkgs.source = nixpkgs-patched "aarch64-darwin";
             nix.registry.nixpkgs.flake = nixpkgs; # Pin flake so nix3 commands use system nixpkgs
+            nix.registry.config.flake = self;
             nix.nixPath = [ "nixpkgs=${nixpkgs.outPath}" ]; # pin nix path so nix2 commands use system nixpkgs
 
             home-manager = {
@@ -66,6 +67,7 @@
 
               extraSpecialArgs = {
                 inherit
+                  self
                   stylix
                   sops-nix
                   direnv-instant
