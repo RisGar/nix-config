@@ -108,6 +108,7 @@
 
       nixosConfigurations."Rishabs-Homelab" = nixpkgs.lib.nixosSystem {
         modules = [
+          nixpkgs-overlay.nixosModules.default
           disko.nixosModules.default
           sops-nix.nixosModules.sops
           tangled.nixosModules.spindle
