@@ -54,6 +54,7 @@
       loader.systemd-boot = {
         enable = true;
         editor = false;
+        configurationLimit = 5; # stop /boot from overfilling
       };
       loader.efi.canTouchEfiVariables = true;
 
