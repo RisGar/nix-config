@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   grafana = import ../../../lib/grafana.nix { inherit lib pkgs; };
   inherit (grafana)
@@ -9,15 +14,8 @@ let
 
   coreutils = "${pkgs.coreutils}/bin";
 
-  # ---------------------------------------------------------------- status UI
-  # Published to node_exporter's textfile collector (see the exporter options
-  # below) and rendered by the provisioned Grafana dashboard.
   metricsDir = "/var/lib/node-exporter-textfile";
 
-
-  # Age of the newest data is what matters, so the interesting signals are
-  # "how old is the last snapshot" and "did the last run fail", not wall-clock
-  # timestamps.
   mkAgeThresholds = [
     {
       color = "green";
@@ -170,7 +168,7 @@ let
     ];
   };
 
-  # Backup-specific alerts; the homelab-wide ones live in ../../metrics/alerts.nix.
+  # backup-specific alerts
   alertRules = [
     (mkRule {
       uid = "restic-snapshot-stale";
@@ -191,7 +189,7 @@ let
   ];
 in
 {
-  # Hook the metrics unit onto the backup job, whatever the outcome.
+  # hook the metrics unit onto the backup job, whatever the outcome.
   systemd.services.restic-backups-homelab.unitConfig = {
     OnSuccess = [ "restic-backup-metrics.service" ];
     OnFailure = [ "restic-backup-metrics.service" ];
@@ -227,9 +225,7 @@ in
     ];
   };
 
-  # Collects what systemd cannot tell us (repo contents) straight from the repo,
-  # and what systemd knows (result/exit code) from the unit, then writes a
-  # single .prom file for node_exporter.
+  # collects what systemd cannot tell us straight from the repo
   systemd.services.restic-backup-metrics = {
     description = "Publish restic backup status to node_exporter";
     wantedBy = [ "multi-user.target" ];
@@ -241,8 +237,7 @@ in
       EnvironmentFile = config.sops.secrets.restic.path;
       CacheDirectory = "restic-backup-metrics";
       Environment = "RESTIC_CACHE_DIR=%C";
-      # the repo lives on the NAS, don't wedge the unit if it is unreachable
-      TimeoutStartSec = "5min";
+      TimeoutStartSec = "5min"; # the repo lives on the NAS, don't wedge the unit if it is unreachable
     };
     script = ''
       set -uo pipefail
@@ -268,13 +263,16 @@ in
       repo_size=0
       pg_dump_ts=0
 
-      # systemd's verdict on the last run
+      # metric values must be plain numbers
       num() {
         case "$1" in
           "" | *[!0-9]*) echo 0 ;;
           *) echo "$1" ;;
         esac
       }
+
+      # systemd's verdict on the last run
+      state=$($systemctl show -p ActiveState --value $unit 2>/dev/null || echo unknown)
       result=$($systemctl show -p Result --value $unit 2>/dev/null || echo unknown)
       exit_code=$($systemctl show -p ExecMainStatus --value $unit 2>/dev/null || echo 0)
       last_run=$($systemctl show -p InactiveExitTimestamp --value $unit 2>/dev/null || echo n/a)
@@ -300,7 +298,7 @@ in
       files_new=$(printf '%s' "$snapshots_json" | $jq -r 'sort_by(.time) | last | .summary.files_new // 0' 2>/dev/null || echo 0)
       repo_size=$($restic stats --json --mode raw-data | $jq -r '.total_size // 0' 2>/dev/null || echo 0)
 
-      # newest postgres dump, written by services.postgresqlBackup
+      # newest postgres dump by services.postgresqlBackup
       if [ -d /var/backup/postgresql ]; then
         pg_dump_ts=$(${pkgs.findutils}/bin/find /var/backup/postgresql -type f -name '*.sql*' -printf '%T@\n' 2>/dev/null |
           ${coreutils}/sort -n | ${coreutils}/tail -n1 | ${coreutils}/cut -d. -f1 || true)
