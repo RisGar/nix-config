@@ -1,0 +1,22 @@
+when:
+  - event: push
+    branch: main
+
+engine: microvm
+image: nixos
+
+steps:
+  - name: check flake
+    command: nix flake check
+
+  - name: evaluate hosts
+    command: |
+      set -eu
+      for host in \
+        nixosConfigurations.Rishabs-Homelab \
+        nixosConfigurations.study-usb \
+        darwinConfigurations.Rishabs-MacBook-Pro
+      do
+        nix eval --raw ".#$host.config.system.build.toplevel.drvPath" > /dev/null
+        echo "$host: evaluates"
+      done
