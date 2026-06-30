@@ -24,8 +24,10 @@
     ./colours
     ./fetch
     ./files
+    ./fonts
     ./fuzzy
     ./langs
+    ./launcher
     ./mail
     ./pdf
     ./shell
@@ -42,21 +44,10 @@
   };
 
   config = {
-    # Home Manager needs a bit of information about you and the
-    # paths it should manage.
     home.username = "rishab";
 
-    # This value determines the Home Manager release that your
-    # configuration is compatible with. This helps avoid breakage
-    # when a new Home Manager release introduces backwards
-    # incompatible changes.
-    #
-    # You can update Home Manager without changing this value. See
-    # the Home Manager release notes for a list of state version
-    # changes in each release.
-    home.stateVersion = "26.05";
+    home.stateVersion = "26.11";
 
-    # Let Home Manager install and manage itself.
     programs.home-manager.enable = true;
 
     # old behaviour of linking instead of copying into Applications folder
@@ -69,85 +60,84 @@
       secrets = {
         context7 = { };
         openrouter = { };
+        deepseek = { };
+        morpheus = { };
       };
     };
 
     vars.systemFlake = "/private/etc/nix-darwin";
     vars.hostname = "Rishabs-MacBook-Pro";
 
-    home.packages =
-      with pkgs;
-      [
-        nixos-rebuild
-        # xquartz # TODO
-        airdrop-cli
-        aldente
-        babelfish
-        beamMinimal29Packages.erlang # for gleescript
-        bear
-        bun
-        cinny-desktop
-        cloudflared
-        csvlens
-        ctx7
-        doomrunner
-        ffmpeg
-        github-copilot-cli
-        grandperspective
-        gzdoom
-        http-server
-        iina
-        isabelle
-        julia-bin
-        just
-        libqalculate # qalc cli
-        llvmPackages_latest.clang
-        llvmPackages_latest.clang-manpages
-        localsend
-        logseq
-        luarocks
-        man-pages
-        man-pages-posix
-        mediainfo
-        mole-mac
-        mosh
-        nerdfont-cheatsheet
-        nix-output-monitor
-        nix-tree
-        nixd
-        nixfmt
-        nixln-edit
-        numi
-        nvim
-        obsidian # TODO: home manager
-        pdfarranger
-        pdftk
-        pkgconf
-        podman
-        podman-compose
-        poppler-utils
-        presenterm
-        print-cli-rs
-        prismlauncher
-        raycast
-        rustup
-        shottr
-        signal-desktop
-        sops
-        stirling-pdf
-        suspicious-package
-        texliveFull
-        thaw
-        tlrc
-        tokei
-        typst
-        virt-viewer
-        wakatime-cli
-        whatsapp-for-mac
-        whisper-cpp
-        xz
-        zotero
-        ];
+    home.packages = with pkgs; [
+      bear
+      # stirling-pdf
+      # xquartz # TODO
+      # zotero # TODO: crashes
+      airdrop-cli
+      aldente
+      babelfish
+      beamMinimal29Packages.erlang # for gleescript
+      bun
+      clang
+      clang-manpages
+      cloudflared
+      csvlens
+      ctx7
+      doomrunner
+      ffmpeg
+      ghostty-bin
+      grandperspective
+      gzdoom
+      http-server
+      iproute2mac
+      julia-bin
+      just
+      keka
+      libqalculate
+      lightning-matrix-client
+      localsend
+      logseq_2
+      man-pages
+      man-pages-posix
+      mediainfo
+      mole-cleaner
+      mosh
+      nerdfont-cheatsheet
+      nix-output-monitor
+      nix-tree
+      nixd
+      nixfmt
+      nixln-edit
+      nixos-rebuild
+      numi
+      nvim
+      obsidian # TODO: home manager
+      osu-lazer-bin
+      pdfarranger
+      pdfcraft
+      pdftk
+      pkgconf
+      poppler-utils
+      presenterm
+      print-cli-rs
+      prismlauncher
+      raycast
+      shottr
+      signal-desktop
+      sops
+      spotify
+      suspicious-package
+      texliveFull
+      tlrc
+      tokei
+      typst
+      virt-viewer
+      vorssaint
+      wakatime-cli
+      wget
+      whatsapp-for-mac
+      xz
+    ];
 
     programs.btop = {
       enable = true;
