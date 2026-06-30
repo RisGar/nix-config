@@ -35,6 +35,7 @@ in
         Hostname = "ssh.rishab.org";
         User = "rishab";
         ProxyCommand = "${lib.getExe pkgs.cloudflared} access ssh --hostname %h";
+        IdentityFile = "${config.home.homeDirectory}/.ssh/id_mldsa44_ed25519";
       };
 
       "git.rishab.org" = {
