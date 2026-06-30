@@ -36,12 +36,16 @@ in
         User = "rishab";
         ProxyCommand = "${lib.getExe pkgs.cloudflared} access ssh --hostname %h";
         IdentityFile = "${config.home.homeDirectory}/.ssh/id_mldsa44_ed25519";
+        IdentityAgent = "none";
+        IdentitiesOnly = "yes";
       };
 
       "git.rishab.org" = {
         User = "git";
         ProxyCommand = "${lib.getExe pkgs.cloudflared} access ssh --hostname ssh.rishab.org";
         IdentityFile = "${config.home.homeDirectory}/.ssh/id_mldsa44_ed25519";
+        IdentityAgent = "none";
+        IdentitiesOnly = "yes";
       };
 
       "valhalla" = {
