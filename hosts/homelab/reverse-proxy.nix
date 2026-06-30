@@ -3,15 +3,9 @@
   lib,
   pkgs,
   ...
-}@args:
+}:
 let
-  inherit (config.vars) FQDN;
-
-  # Pocket ID OIDC client used by Caddy for authentication.
-  # Its callback URLs must include https://*.${FQDN}/oauth2/callback
-  oidcClientId = "42d56c29-497e-4896-81af-bc2a23144434";
-
-  # Caddyfile snippet to inject for each `apps.<name>.access` value.
+  FQDN = config.vars.FQDN; # allow bypassing to submodule
   oidcSnippets = {
     authenticated = "oidc_auth";
     admin = "oidc_admin";
@@ -25,7 +19,7 @@ in
           options = {
             hostname = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
-              default = "${name}.${args.config.vars.FQDN}";
+              default = "${name}.${FQDN}";
             };
             port = lib.mkOption {
               type = lib.types.nullOr lib.types.port;
@@ -34,6 +28,26 @@ in
             socket = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
+            };
+            ipv6 = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = ''
+                Reach the upstream over IPv6 loopback (`[::1]`) instead of IPv4
+                (`127.0.0.1`). Set this for services that bind `::1` only, such as
+                anything left on its module's default bind address. Ignored when
+                `content` is set explicitly.
+              '';
+            };
+            aliases = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              description = ''
+                Extra hostnames served by this vhost, wildcards included. Use it
+                instead of a second `apps` entry when two names share a backend.
+                Plain hostnames only: the scheme-less form is added, see the Caddy
+                vhost below.
+              '';
             };
             access = lib.mkOption {
               type = lib.types.enum [
@@ -58,7 +72,7 @@ in
               type = lib.types.str;
               default =
                 if config.port != null then
-                  "reverse_proxy 127.0.0.1:${toString config.port}"
+                  "reverse_proxy ${if config.ipv6 then "[::1]" else "127.0.0.1"}:${toString config.port}"
                 else if config.socket != null then
                   "reverse_proxy unix/${config.socket}"
                 else
@@ -74,12 +88,17 @@ in
 
   config = {
     vars.FQDN = "rishab.org";
+    vars.contactEmail = "privacy@${config.vars.FQDN}";
+
+    sops.secrets."caddy-oidc" = {
+      owner = "caddy";
+    };
 
     services.caddy = {
       enable = true;
       package = pkgs.caddy.withPlugins {
         plugins = [ "github.com/relvacode/caddy-oidc@v0.4.3" ];
-        hash = "sha256-YcoOyjE4mgMy1JtSYMRMCZVDPASVNUPfi6vNzNWfXho=";
+        hash = "sha256-m72US17aafokmlnzU9c2Wt7TDs1ljRwOKQxXRimjxMc=";
       };
       environmentFile = config.sops.secrets.caddy-oidc.path;
       globalConfig = ''
@@ -91,15 +110,12 @@ in
 
         oidc {
           issuer https://${config.apps."auth".hostname}
-          client_id ${oidcClientId}
+          client_id ${"42d56c29-497e-4896-81af-bc2a23144434"}
           client_secret {env.OIDC_CLIENT_SECRET}
           scope openid email profile groups
           username preferred_username
           protected_resource_metadata off
 
-          # The session cookie is scoped to the parent domain so a single login
-          # covers every vhost. `groups` is copied into the session because the
-          # access rules below match on it.
           authenticate cookie {
             name caddy_session
             secret {env.OIDC_COOKIE_SECRET}
@@ -139,6 +155,10 @@ in
         lib.mapAttrs' (
           name: site:
           lib.nameValuePair "http://${site.hostname}" {
+            # the scheme matters: a bare address would make caddy treat this site
+            # as HTTPS and flip the whole unix-socket listener to TLS, which breaks
+            # every plaintext request from cloudflared
+            serverAliases = map (alias: "http://${alias}") site.aliases;
             listenAddresses = [ "unix//run/caddy/caddy.sock|0660" ];
             extraConfig = ''
               ${lib.optionalString (site.access != "public") "import ${oidcSnippets.${site.access}}"}
@@ -165,6 +185,10 @@ in
           }
         '';
       };
+    };
+
+    sops.secrets."cloudflared-creds" = {
+      owner = "cloudflared";
     };
 
     services.cloudflared = {
@@ -210,7 +234,6 @@ in
           ) vhosts;
         message = "port and socket declared at the same time in config.apps! please only declare one of them.";
       }
-      # TODO: check that port and socket isn't both declared
     ];
   };
 }
