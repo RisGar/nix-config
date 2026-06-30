@@ -14,6 +14,7 @@
           src = prev.thunderbird;
           app = "Thunderbird.app";
           executable = "${prev.thunderbird}/Applications/Thunderbird.app/Contents/MacOS/.thunderbird-old";
+          libDirs = [ "mozilla/native-messaging-hosts" ];
           env = {
             MOZ_APP_LAUNCHER = "thunderbird";
             MOZ_LEGACY_PROFILES = "1";
