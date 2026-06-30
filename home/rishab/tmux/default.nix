@@ -109,10 +109,6 @@
           name = "University  ";
           path = "${config.home.homeDirectory}/Library/Mobile Documents/iCloud~md~obsidian/Documents/University";
         }
-        {
-          name = "Second Brain  ";
-          path = "${config.home.homeDirectory}/Library/Mobile Documents/iCloud~com~logseq~logseq/Documents/second-brain";
-        }
       ];
     };
   };
