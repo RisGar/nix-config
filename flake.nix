@@ -18,6 +18,9 @@
       self,
       stylix,
       zen-browser,
+      tangled,
+      tranquil,
+      yumak,
       ...
     }:
     let
@@ -92,10 +95,16 @@
         modules = [
           disko.nixosModules.default
           sops-nix.nixosModules.sops
+          tangled.nixosModules.spindle
+          tranquil.nixosModules.default
+          yumak.nixosModules.knot-static
 
           ./hosts/homelab
         ];
         specialArgs = {
+          # ci.nix links the flake's microVM image; git/knot-static.nix overrides
+          # knot-static's package (see the AWS_LC_SYS_USE_SYSTEM note there)
+          inherit tangled yumak;
         };
       };
 
@@ -165,6 +174,18 @@
       url = "https://git.lix.systems/lix-project/nixos-module/archive/main.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.lix.follows = "lix";
+    };
+    tangled = {
+      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    tranquil = {
+      url = "git+https://tangled.org/tranquil.farm/tranquil-pds?ref=v0.10.0";
+    };
+    yumak = {
+      url = "git+https://tangled.org/did:plc:amxsvho4opuwe53msnkbwa5j?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.fenix.inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Homebrew taps
