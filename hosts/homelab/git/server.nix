@@ -1,21 +1,8 @@
 {
   config,
   pkgs,
-  yumak,
   ...
 }:
-# TODO: remove when pr gets merged
-let
-  knotStatic = yumak.packages.${pkgs.stdenv.hostPlatform.system}.knot-static.overrideAttrs (old: {
-    buildInputs = (
-      (old.buildInputs or [ ])
-      ++ [
-        pkgs.aws-lc
-        pkgs.zstd
-      ]
-    );
-  });
-in
 {
   apps."git" = {
     port = 5555;
@@ -36,7 +23,7 @@ in
     inherit (config.apps."git") hostname;
 
     user = "git";
-    package = knotStatic;
+    package = pkgs.knot-static;
     owner = "did:plc:mfihrp3su3tfvttzjzzzolqe";
 
     operatorKeys = config.users.users.rishab.openssh.authorizedKeys.keys;
@@ -53,7 +40,7 @@ in
     settings.secrets.master_key_env = "KNOT_MASTER_KEY";
   };
 
-  # TODO: remove when pr gets merged
+  # TODO: remove when https://tangled.org/ptr.pet/yumak/pulls/4 gets merged
   systemd.tmpfiles.rules = [
     "d ${config.services.knot-static.stateDir}/out 0755 ${config.services.knot-static.user} ${config.services.knot-static.group} -"
   ];

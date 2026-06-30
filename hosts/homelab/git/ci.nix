@@ -1,7 +1,7 @@
 {
   config,
   lib,
-  tangled,
+  pkgs,
   ...
 }:
 let
@@ -93,6 +93,6 @@ in
     "d ${stateRoot}/overlay 0750 root root -"
     "d ${stateRoot}/hydrant 0750 root root -"
     "d ${imageDir} 0750 root root -"
-    "L+ ${imageDir}/nixos - - - - ${tangled.packages.x86_64-linux.spindle-nixos-image}"
+    "L+ ${imageDir}/nixos - - - - ${pkgs.spindle-nixos-image}"
   ];
 }

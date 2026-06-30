@@ -18,9 +18,6 @@
       self,
       stylix,
       zen-browser,
-      tangled,
-      tranquil,
-      yumak,
       ...
     }:
     let
@@ -93,9 +90,6 @@
           nixpkgs-overlay.nixosModules.default
           disko.nixosModules.default
           sops-nix.nixosModules.sops
-          tangled.nixosModules.spindle
-          tranquil.nixosModules.default
-          yumak.nixosModules.knot-static
 
           {
             nixpkgs.overlays = [
@@ -105,9 +99,7 @@
 
           ./hosts/homelab
         ];
-        specialArgs = {
-          inherit tangled yumak;
-        };
+        specialArgs = { };
       };
 
       nixosConfigurations."study-usb" = nixpkgs.lib.nixosSystem {
@@ -169,18 +161,6 @@
       url = "https://git.lix.systems/lix-project/nixos-module/archive/main.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.lix.follows = "lix";
-    };
-    tangled = {
-      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is?ref=master"; # TODO: pin to 1.20.3 when it releases
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    tranquil = {
-      url = "git+https://tangled.org/tranquil.farm/tranquil-pds?ref=v0.10.0";
-    };
-    yumak = {
-      url = "git+https://tangled.org/did:plc:amxsvho4opuwe53msnkbwa5j?ref=main";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.fenix.inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Homebrew taps
