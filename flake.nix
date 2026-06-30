@@ -114,6 +114,12 @@
           tranquil.nixosModules.default
           yumak.nixosModules.knot-static
 
+          {
+            nixpkgs.overlays = [
+              nixpkgs-overlay.overlays.default
+            ];
+          }
+
           ./hosts/homelab
         ];
         specialArgs = {
