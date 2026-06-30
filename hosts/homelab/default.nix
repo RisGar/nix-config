@@ -80,6 +80,7 @@
       mediainfo
       exiftool
       aria2
+      trash-cli
     ];
 
     services.openssh = {
@@ -90,7 +91,8 @@
       };
     };
 
-    services.postgresql.enableTCPIP = false; # Every service connects over /run/postgresql, so don't expose the server
+    services.postgresql.enableTCPIP = false; # every service connects over /run/postgresql, so don't expose the server
+
     services.redis.package = pkgs.valkey;
 
     users.users.root = {
