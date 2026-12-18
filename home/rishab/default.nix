@@ -59,7 +59,7 @@
       };
     };
 
-    vars.systemFlake = "/private/etc/nix-darwin";
+    vars.systemFlake = "/private/etc/nix-config";
     vars.hostname = "Rishabs-MacBook-Pro";
 
     home.packages = with pkgs; [
@@ -72,7 +72,6 @@
       babelfish
       beamMinimal29Packages.erlang # for gleescript
       bear
-      bun
       clang
       clang-manpages
       cloudflared
